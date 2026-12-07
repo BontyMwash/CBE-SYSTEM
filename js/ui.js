@@ -410,6 +410,7 @@ const UI = {
     els.forEach((el, i) => {
       const clone = el.cloneNode(true);
       clone.querySelectorAll('.no-print').forEach(n => n.remove());
+      clone.querySelectorAll('.print-only').forEach(n => { n.style.display = 'inline'; });
 
       // Bake resolved colors into any SVG presentation attribute that
       // references a CSS custom property (stroke="var(--primary)",

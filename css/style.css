@@ -3291,3 +3291,11 @@ table.ledger-table.sticky-head thead th {
 /* Wide modal — used by the learner "History" and past report card views */
 .modal:has(.modal-wide-marker) { max-width: 920px; }
 .history-reportwrap { overflow-x: auto; }
+
+
+/* Gender tick boxes on the Students list (on screen); plain text when printed */
+.print-only { display: none; }
+.gender-checks { display: inline-flex; gap: 14px; align-items: center; white-space: nowrap; }
+.gender-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; margin: 0; }
+.gender-check input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary, #4F46E5); }
+@media print { .print-only { display: inline !important; } }

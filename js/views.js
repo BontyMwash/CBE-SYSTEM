@@ -1446,7 +1446,13 @@ Views.students = async function () {
                   <td>${UI.esc(s.name)}</td>
                   <td class="num">${UI.esc(s.admissionNo) || '—'}</td>
                   <td>${UI.esc(s.klass)}</td>
-                  <td>${genderBadge(s)}</td>
+                  <td>
+                    <span class="no-print gender-checks" data-gender-row="${s.id}">
+                      <label class="gender-check"><input type="checkbox" data-gender="M" data-sid="${s.id}" ${s.gender === 'M' ? 'checked' : ''}> Male</label>
+                      <label class="gender-check"><input type="checkbox" data-gender="F" data-sid="${s.id}" ${s.gender === 'F' ? 'checked' : ''}> Female</label>
+                    </span>
+                    <span class="print-only">${genderBadge(s)}</span>
+                  </td>
                   <td>${sectionBadge(s)}</td>
                   <td>${UI.esc(s.parentPhone) || UI.esc(s.parentEmail) || '<span class="row-index">—</span>'}</td>
                   <td class="no-print">
@@ -1501,6 +1507,29 @@ Views.students = async function () {
   const openStudentHistory = (stu) => openLearnerHistory(st, stu);
 
   function wireRowActions() {
+    // Tick Male or Female to set a learner's gender straight from the list —
+    // no need to open Edit. Ticking one clears the other; unticking clears
+    // the gender ("Not specified"). Saved immediately; reverted if it fails.
+    document.querySelectorAll('input[data-gender]').forEach(box => {
+      box.onchange = async () => {
+        const stu = st.students.find(x => x.id === box.dataset.sid);
+        if (!stu) return;
+        const previous = stu.gender || '';
+        const next = box.checked ? box.dataset.gender : '';
+        const group = document.querySelectorAll(`input[data-gender][data-sid="${stu.id}"]`);
+        group.forEach(b => { b.checked = (b.dataset.gender === next); b.disabled = true; });
+        try {
+          await Store.updateStudent(stu.id, { gender: next });
+          stu.gender = next;
+          UI.toast(next ? `${stu.name}: ${next === 'M' ? 'Male' : 'Female'}` : `${stu.name}: gender cleared`);
+        } catch (err) {
+          group.forEach(b => { b.checked = (b.dataset.gender === previous); });
+          UI.toast('Could not save gender: ' + err.message);
+        } finally {
+          group.forEach(b => { b.disabled = false; });
+        }
+      };
+    });
     document.querySelectorAll('[data-history]').forEach(btn => {
       btn.onclick = () => openStudentHistory(st.students.find(s => s.id === btn.dataset.history));
     });
