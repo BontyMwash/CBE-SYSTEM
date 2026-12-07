@@ -102,7 +102,7 @@ Views.classes = async function () {
     const targets = allClassOptionLabels(st).filter(label => label !== from.label);
     UI.openModal(`
       <h2>Promote "${UI.esc(from.label)}"</h2>
-      <p class="field-hint">Moves all ${roster.length} learner${roster.length === 1 ? '' : 's'} currently in <strong>${UI.esc(from.label)}</strong> into the class you pick below. Their results are kept: past results and report cards stay on record under the class they were sat in, and can be opened from the Students page (History button) or by picking the old class on Reports, Broadsheet and Analysis.</p>
+      <p class="field-hint">Moves all ${roster.length} learner${roster.length === 1 ? '' : 's'} currently in <strong>${UI.esc(from.label)}</strong> into the class you pick below. Their exams and marks can move with them, so nothing is left behind under the old class.</p>
       <div class="form-grid">
         <div class="field full">
           <label>Promote to</label>
@@ -110,6 +110,14 @@ Views.classes = async function () {
             ? `<select id="f_target">${targets.map(t => `<option value="${UI.esc(t)}">${UI.esc(t)}</option>`).join('')}</select>`
             : `<input type="text" id="f_target" placeholder="e.g. Grade 8">`}
           <p class="field-hint">Don't see the class you need? Add it first with "+ Add class / stream" above.</p>
+        </div>
+        <div class="field full">
+          <label style="display:flex; gap:8px; align-items:flex-start; font-weight:600;">
+            <input type="checkbox" id="f_carry" checked style="margin-top:3px;">
+            <span>Move their exams and marks with them (recommended)
+              <span class="field-hint" style="display:block; font-weight:400; margin:2px 0 0 0;">Keeps every term's results together in the new class — no separate "Move exams" step. If the new class already has the same exam, the marks are merged into it; existing marks are never overwritten.</span>
+            </span>
+          </label>
         </div>
       </div>
       <div class="modal-actions">
@@ -122,10 +130,13 @@ Views.classes = async function () {
         const target = root.querySelector('#f_target').value.trim();
         if (!target) { UI.toast('Pick or type a class to promote into'); return; }
         if (target === from.label) { UI.toast('Pick a different class'); return; }
-        UI.confirmAction(`Move all ${roster.length} learner${roster.length === 1 ? '' : 's'} from "${from.label}" to "${target}"? Their previous results stay on record and remain viewable under "${from.label}".`, async () => {
+        const carry = root.querySelector('#f_carry').checked;
+        UI.confirmAction(`Move all ${roster.length} learner${roster.length === 1 ? '' : 's'} from "${from.label}" to "${target}"${carry ? ', together with their exams and marks' : ' (exams and marks stay in the old class)'}?`, async () => {
           try {
-            await Store.promoteStudents(roster.map(s => s.id), target);
-            UI.toast(`Promoted ${roster.length} learner${roster.length === 1 ? '' : 's'} to ${target}`);
+            const { carried } = await Store.promoteStudents(roster.map(s => s.id), target, { carryExams: carry });
+            const n = roster.length;
+            const examsMoved = carried.relabelled + carried.merged + carried.created;
+            UI.toast(`Promoted ${n} learner${n === 1 ? '' : 's'} to ${target}` + (carry ? ` · ${examsMoved} exam${examsMoved === 1 ? '' : 's'} and ${carried.marks} mark${carried.marks === 1 ? '' : 's'} moved too` : ''));
             UI.closeModal();
             Views.classes();
           } catch (err) {

@@ -1582,6 +1582,14 @@ Views.students = async function () {
             <option value="F" ${isEdit && existing.gender === 'F' ? 'selected' : ''}>Female</option>
           </select>
         </div>
+        ${isEdit ? `<div class="field full">
+          <label style="display:flex; gap:8px; align-items:flex-start; font-weight:600;">
+            <input type="checkbox" id="f_carry" checked style="margin-top:3px;">
+            <span>If I change the class, move this learner's exams and marks too
+              <span class="field-hint" style="display:block; font-weight:400; margin:2px 0 0 0;">Keeps all their results together in the new class. Untick to move only the learner.</span>
+            </span>
+          </label>
+        </div>` : ''}
         <div class="field full" style="margin-top:4px; border-top:1px solid var(--paper-line); padding-top:14px;">
           <label style="font-weight:600;">Parent / guardian contact <span class="field-hint" style="font-weight:400;">(optional — used to send results)</span></label>
         </div>
@@ -1615,8 +1623,19 @@ Views.students = async function () {
         if (!name || !klass) { UI.toast('Name and class are required'); return; }
         try {
           if (isEdit) {
-            await Store.updateStudent(existing.id, { name, admissionNo, klass, gender, parentName, parentPhone, parentEmail });
-            UI.toast('Student updated');
+            const classChanged = klass !== existing.klass;
+            // Class changes go through promoteStudents so the learner's exams
+            // and marks follow them (unless the box is unticked).
+            await Store.updateStudent(existing.id, classChanged
+              ? { name, admissionNo, gender, parentName, parentPhone, parentEmail }
+              : { name, admissionNo, klass, gender, parentName, parentPhone, parentEmail });
+            if (classChanged) {
+              const carry = root.querySelector('#f_carry')?.checked !== false;
+              const { carried } = await Store.promoteStudents([existing.id], klass, { carryExams: carry });
+              UI.toast(carry && carried.marks ? `Student updated · ${carried.marks} mark${carried.marks === 1 ? '' : 's'} moved to ${klass}` : 'Student updated');
+            } else {
+              UI.toast('Student updated');
+            }
           } else {
             await Store.addStudent({ name, admissionNo, klass, gender, parentName, parentPhone, parentEmail });
             UI.toast('Student added');

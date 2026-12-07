@@ -363,18 +363,162 @@ const Store = {
     this._throwIfError('delete student', error);
   },
 
-  // "Promote" — move a batch of learners into a new class in one go
-  // (year-end promotion, or moving a few transfers/repeaters). One
-  // network call for the whole batch rather than one per student.
-  async promoteStudents(studentIds, newKlass) {
-    if (!studentIds.length) return [];
-    const { data, error } = await supabase
-      .from('students')
-      .update({ klass: newKlass.trim() })
-      .in('id', studentIds)
-      .select();
-    this._throwIfError('promote students', error);
-    return (data || []).map(this._mapStudent);
+  _chunks(arr, n = 100) {
+    const out = [];
+    for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+    return out;
+  },
+
+  // "Promote" — move a batch of learners into a new class and, by default,
+  // take their EXAMS AND MARKS with them, so nothing is left behind under the
+  // old class and there is no separate "Move exams" step afterwards.
+  //   opts.carryExams (default true) — set false to move only the learners.
+  // Returns { students, carried: { relabelled, merged, created, marks } }.
+  async promoteStudents(studentIds, newKlass, opts = {}) {
+    const empty = { relabelled: 0, merged: 0, created: 0, marks: 0 };
+    if (!studentIds.length) return { students: [], carried: empty };
+    const target = newKlass.trim();
+
+    // where each learner is BEFORE the move (needed to find their exams)
+    const before = [];
+    for (const ids of this._chunks(studentIds)) {
+      const { data, error } = await supabase.from('students').select('id,klass').in('id', ids);
+      this._throwIfError('read learners before promote', error);
+      before.push(...(data || []));
+    }
+
+    const moved = [];
+    for (const ids of this._chunks(studentIds)) {
+      const { data, error } = await supabase.from('students').update({ klass: target }).in('id', ids).select();
+      this._throwIfError('promote students', error);
+      moved.push(...(data || []));
+    }
+
+    const carried = { ...empty };
+    if (opts.carryExams !== false) {
+      const byFrom = new Map();
+      before.forEach(r => { if (r.klass !== target) { if (!byFrom.has(r.klass)) byFrom.set(r.klass, []); byFrom.get(r.klass).push(r.id); } });
+      for (const [from, ids] of byFrom) {
+        const r = await this._carryExams(from, target, ids);
+        carried.relabelled += r.relabelled; carried.merged += r.merged; carried.created += r.created; carried.marks += r.marks;
+      }
+    }
+    return { students: moved.map(this._mapStudent), carried };
+  },
+
+  // Carry the exams/marks of learners who have just moved from `from` to
+  // `target`. An exam is (class, subject, type, term, year), so for each exam
+  // of the old class:
+  //   • nobody is left behind and the target has no such exam  -> the exam is
+  //     simply re-labelled to the new class (dates, publish lock and the
+  //     "sent to parents" log come along);
+  //   • the target already has that exam (e.g. merging two streams) -> the
+  //     learners' marks are moved into it;
+  //   • only some learners moved (the rest stay)  -> a copy of the exam is
+  //     created in the new class and just the moved learners' marks go there.
+  // Marks are never overwritten: if a learner already has a mark in the
+  // target exam, it is kept.
+  async _carryExams(from, target, movedIds) {
+    const school = this.activeSchoolId;
+    const stats = { relabelled: 0, merged: 0, created: 0, marks: 0 };
+    const moved = new Set(movedIds);
+
+    const rem = await supabase.from('students').select('id', { count: 'exact', head: true })
+      .eq('school_id', school).eq('klass', from);
+    this._throwIfError('count learners left behind', rem.error);
+    const remaining = rem.count || 0;
+
+    const [srcRes, tgtRes] = await Promise.all([
+      supabase.from('exams').select('*').eq('school_id', school).eq('klass', from),
+      supabase.from('exams').select('*').eq('school_id', school).eq('klass', target)
+    ]);
+    this._throwIfError('read exams to carry', srcRes.error);
+    this._throwIfError('read target class exams', tgtRes.error);
+    const srcExams = srcRes.data || [];
+    if (!srcExams.length) return stats;
+
+    const key = e => `${e.subject_id}|${e.type}|${e.term}|${e.year}`;
+    const sitting = e => `${e.type}|${e.term}|${e.year}`;
+    const tgtMap = new Map((tgtRes.data || []).map(e => [key(e), e]));
+
+    // every mark belonging to the old class's exams
+    const resByExam = new Map();
+    for (const ids of this._chunks(srcExams.map(e => e.id))) {
+      const { data, error } = await this._fetchAllRows((f, t) =>
+        supabase.from('results').select('id,exam_id,student_id').in('exam_id', ids).range(f, t));
+      this._throwIfError('read marks to carry', error);
+      (data || []).forEach(r => { if (!resByExam.has(r.exam_id)) resByExam.set(r.exam_id, []); resByExam.get(r.exam_id).push(r); });
+    }
+
+    const seen = new Set();         // sittings we touched
+    const stillInFrom = new Set();  // sittings that still have an exam in the old class
+    for (const E of srcExams) {
+      const sk = sitting(E);
+      seen.add(sk);
+      const rs = resByExam.get(E.id) || [];
+      const movedRs = rs.filter(r => moved.has(r.student_id));
+      const outsiders = rs.length - movedRs.length;
+      let T = tgtMap.get(key(E));
+      const targetExisted = !!T;
+
+      if (!T) {
+        if (remaining === 0 && outsiders === 0) {
+          const { error } = await supabase.from('exams').update({ klass: target }).eq('id', E.id);
+          this._throwIfError('move exam to the new class', error);
+          tgtMap.set(key(E), { ...E, klass: target });
+          stats.relabelled++;
+          continue;
+        }
+        if (!movedRs.length) { stillInFrom.add(sk); continue; }
+        const ins = await supabase.from('exams').insert({
+          school_id: school, type: E.type, term: E.term, year: E.year, klass: target,
+          subject_id: E.subject_id, total_marks: E.total_marks, exam_date: E.exam_date
+        }).select().single();
+        this._throwIfError('create exam in the new class', ins.error);
+        T = ins.data; tgtMap.set(key(E), T); stats.created++;
+      }
+
+      // move the marks (keep any mark the learner already has in the target)
+      const have = await supabase.from('results').select('student_id').eq('exam_id', T.id);
+      this._throwIfError('read target marks', have.error);
+      const haveSet = new Set((have.data || []).map(r => r.student_id));
+      const toMove = movedRs.filter(r => !haveSet.has(r.student_id));
+      for (const ids of this._chunks(toMove.map(r => r.id))) {
+        const { error } = await supabase.from('results').update({ exam_id: T.id }).in('id', ids);
+        this._throwIfError('move marks to the new class', error);
+      }
+      stats.marks += toMove.length;
+      if (targetExisted && toMove.length) stats.merged++;
+
+      const leftover = rs.length - toMove.length;
+      if (remaining === 0 && leftover === 0) {
+        const { error } = await supabase.from('exams').delete().eq('id', E.id);
+        this._throwIfError('tidy up the old exam', error);
+      } else {
+        stillInFrom.add(sk);
+      }
+    }
+
+    // Sittings that have fully left the old class: move the "published" lock
+    // and the parent-notification log with them.
+    for (const sk of seen) {
+      if (stillInFrom.has(sk)) continue;
+      const [type, term, year] = sk.split('|');
+      const q = (t) => supabase.from(t).select('id').eq('school_id', school).eq('type', type).eq('term', term).eq('year', Number(year));
+      const hasTarget = await q('published_results').eq('klass', target);
+      this._throwIfError('check published lock', hasTarget.error);
+      if ((hasTarget.data || []).length) {
+        await supabase.from('published_results').delete().eq('school_id', school).eq('klass', from).eq('type', type).eq('term', term).eq('year', Number(year));
+      } else {
+        const { error } = await supabase.from('published_results').update({ klass: target })
+          .eq('school_id', school).eq('klass', from).eq('type', type).eq('term', term).eq('year', Number(year));
+        this._throwIfError('move published lock', error);
+      }
+      const nt = await supabase.from('result_notifications').update({ klass: target })
+        .eq('school_id', school).eq('klass', from).eq('type', type).eq('term', term).eq('year', Number(year));
+      this._throwIfError('move notification log', nt.error);
+    }
+    return stats;
   },
 
   // Bulk insert for CSV/Excel import — one network call instead of N.

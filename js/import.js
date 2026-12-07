@@ -37,51 +37,88 @@ const Importer = {
     return rows.filter(r => r.some(cell => cell.trim() !== ''));
   },
 
-  // Turn a 2D array of rows into {name, admissionNo, klass, gender}
-  // records. Detects a header row if it contains recognizable column
-  // names; otherwise assumes column order: Name, Admission No, Class.
-  // Gender is optional in either case — a bare 'M'/'F'/'Male'/'Female'
-  // (any case) is normalized to 'M'/'F'; anything else is left blank.
+  // The columns the system stores for a learner, in the order used by the
+  // downloadable template. Anything else in the file is ignored.
+  STUDENT_COLUMNS: ['Name', 'Admission No.', 'Class', 'Gender', 'Parent Name', 'Parent Phone', 'Parent Email'],
+
+  downloadStudentTemplate(klass) {
+    const c = klass || 'Grade 7';
+    UI.downloadCSV('students-import-template', this.STUDENT_COLUMNS, [
+      ['Amina Wanjiru', '2026-001', c, 'F', 'Mary Wanjiru', '0712345678', 'mary@example.com'],
+      ['Brian Otieno', '2026-002', c, 'M', 'Peter Otieno', '0723456789', '']
+    ]);
+  },
+
+  // Turn a 2D array of rows into {name, admissionNo, klass, gender,
+  // parentName, parentPhone, parentEmail} records — the same fields as the
+  // Add/Edit student form. Headers are matched by meaning, not position, so
+  // "Learner Name", "Adm No", "Grade", "Sex", "Guardian Phone" etc. all work.
+  // With no header row the order is the template's:
+  // Name, Admission No., Class, Gender, Parent Name, Parent Phone, Parent Email.
+  // Gender is optional: M/F/Male/Female (any case) becomes M/F, else blank.
   rowsToStudents(rows, defaultKlass) {
     if (!rows.length) return { records: [], skipped: 0 };
 
     const norm = s => (s || '').toString().trim().toLowerCase();
     const headerCandidates = rows[0].map(norm);
-    const looksLikeHeader = headerCandidates.some(h =>
-      h.includes('name') || h.includes('admission') || h.includes('class') || h.includes('grade') || h.includes('gender') || h.includes('sex')
-    );
+    const isParent = h => /parent|guardian|mother|father|next of kin|contact/.test(h);
+    // A header cell is a short column title ("Name", "Adm No", "Grade",
+    // "Guardian Phone"), not a value such as "Grade 8" — so a first row of
+    // real data is not mistaken for a header.
+    const headerCell = h => /^(full\s*)?((learner|student|pupil)\s*)?(full\s*)?name$|admission|^adm\b|^reg(istration)?\b|^(class|grade|stream|form)(\s*\/.*)?$|^(gender|sex)$|phone|mobile|e-?mail|parent|guardian|^(mother|father)/.test(h);
+    const headerHits = headerCandidates.filter(headerCell).length;
+    const looksLikeHeader = headerHits >= 2 || (headerHits >= 1 && rows[0].length <= 2);
 
-    let nameIdx = 0, admIdx = -1, klassIdx = -1, genderIdx = -1;
+    let nameIdx = 0, admIdx = -1, klassIdx = -1, genderIdx = -1, pNameIdx = -1, pPhoneIdx = -1, pEmailIdx = -1;
     let dataRows = rows;
 
     if (looksLikeHeader) {
+      nameIdx = -1;
       headerCandidates.forEach((h, i) => {
-        if (h.includes('name')) nameIdx = i;
-        else if (h.includes('admission') || h.includes('adm') || h.includes('reg')) admIdx = i;
-        else if (h.includes('class') || h.includes('grade') || h.includes('stream')) klassIdx = i;
-        else if (h.includes('gender') || h.includes('sex')) genderIdx = i;
+        if (!h) return;
+        if (h.includes('email') || h.includes('e-mail')) { if (pEmailIdx < 0) pEmailIdx = i; }
+        else if (h.includes('phone') || h.includes('mobile') || h.includes('tel') || h.includes('whatsapp')) { if (pPhoneIdx < 0) pPhoneIdx = i; }
+        else if (isParent(h)) { if (pNameIdx < 0) pNameIdx = i; }
+        else if (h.includes('admission') || /\badm\b|adm\.?\s?no|\breg/.test(h)) { if (admIdx < 0) admIdx = i; }
+        else if (h.includes('gender') || h.includes('sex')) { if (genderIdx < 0) genderIdx = i; }
+        else if (h.includes('class') || h.includes('grade') || h.includes('stream') || h.includes('form')) { if (klassIdx < 0) klassIdx = i; }
+        else if (h.includes('name') || h.includes('learner') || h.includes('student') || h.includes('pupil')) { if (nameIdx < 0) nameIdx = i; }
       });
+      if (nameIdx < 0) nameIdx = 0;
       dataRows = rows.slice(1);
     } else {
-      nameIdx = 0; admIdx = 1; klassIdx = 2; genderIdx = 3;
+      nameIdx = 0; admIdx = 1; klassIdx = 2; genderIdx = 3; pNameIdx = 4; pPhoneIdx = 5; pEmailIdx = 6;
     }
 
     const normGender = (v) => {
       const g = (v || '').toString().trim().toLowerCase();
-      if (g === 'm' || g === 'male') return 'M';
-      if (g === 'f' || g === 'female') return 'F';
+      if (g === 'm' || g === 'male' || g === 'boy') return 'M';
+      if (g === 'f' || g === 'female' || g === 'girl') return 'F';
       return '';
     };
+    // Excel drops the leading 0 of phone numbers stored as numbers
+    // (0712345678 -> 712345678). Put it back for 9-digit Kenyan numbers.
+    const normPhone = (v) => {
+      let p = (v || '').toString().trim();
+      if (/^[17]\d{8}$/.test(p)) p = '0' + p;
+      return p;
+    };
+    const cell = (r, i) => (i >= 0 ? (r[i] || '').toString().trim() : '');
 
     let skipped = 0;
     const records = [];
     dataRows.forEach(r => {
-      const name = (r[nameIdx] || '').toString().trim();
+      const name = cell(r, nameIdx);
       if (!name) { skipped++; return; }
-      const admissionNo = admIdx >= 0 ? (r[admIdx] || '').toString().trim() : '';
-      const klass = (klassIdx >= 0 ? (r[klassIdx] || '').toString().trim() : '') || defaultKlass || '';
-      const gender = genderIdx >= 0 ? normGender(r[genderIdx]) : '';
-      records.push({ name, admissionNo, klass, gender });
+      records.push({
+        name,
+        admissionNo: cell(r, admIdx),
+        klass: cell(r, klassIdx) || defaultKlass || '',
+        gender: normGender(cell(r, genderIdx)),
+        parentName: cell(r, pNameIdx),
+        parentPhone: normPhone(cell(r, pPhoneIdx)),
+        parentEmail: cell(r, pEmailIdx)
+      });
     });
 
     return { records, skipped };
@@ -127,10 +164,11 @@ const Importer = {
     UI.openModal(`
       <h2>Import students</h2>
       <p class="field-hint" style="margin-bottom:14px;">
-        Upload a .csv or .xlsx file. If it has header columns like <strong>Name</strong>,
-        <strong>Admission No.</strong>, <strong>Class</strong> and <strong>Gender</strong> they'll be detected
-        automatically — otherwise the first four columns are read as Name, Admission No., Class, Gender in that
-        order. Gender is optional (M/F, or leave it blank).
+        Upload a .csv or .xlsx file with these columns: <strong>Name</strong>, <strong>Admission No.</strong>,
+        <strong>Class</strong>, <strong>Gender</strong> (M/F), <strong>Parent Name</strong>, <strong>Parent Phone</strong>
+        and <strong>Parent Email</strong>. Only Name is required; the rest are optional. Headers are detected
+        automatically — without a header row, columns are read in that order.
+        <button type="button" class="btn btn-sm" id="importTemplateBtn" style="margin-left:6px;"><i class="fa-solid fa-download"></i> Download template</button>
       </p>
       <div class="field full">
         <label>File</label>
@@ -150,6 +188,7 @@ const Importer = {
       let parsedRecords = [];
 
       root.querySelector('#cancelBtn').onclick = () => UI.closeModal();
+      root.querySelector('#importTemplateBtn').onclick = () => Importer.downloadStudentTemplate(root.querySelector('#importDefaultKlass').value.trim());
 
       function renderPreview() {
         const previewWrap = root.querySelector('#importPreviewWrap');
@@ -171,7 +210,7 @@ const Importer = {
           <div class="ledger" style="max-height:240px; overflow-y:auto;">
             <div class="ledger-scroll">
               <table class="ledger-table">
-                <thead><tr><th>Name</th><th>Admission No.</th><th>Class</th><th>Gender</th></tr></thead>
+                <thead><tr><th>Name</th><th>Admission No.</th><th>Class</th><th>Gender</th><th>Parent Name</th><th>Parent Phone</th><th>Parent Email</th></tr></thead>
                 <tbody>
                   ${parsedRecords.slice(0, 200).map(r => `<tr><td>${UI.esc(r.name)}</td><td class="num">${UI.esc(r.admissionNo) || '—'}</td><td>${UI.esc(r.klass) || '<span class="row-index">missing</span>'}</td><td>${r.gender === 'M' ? 'Male' : r.gender === 'F' ? 'Female' : '<span class="row-index">—</span>'}</td></tr>`).join('')}
                 </tbody>
@@ -299,6 +338,7 @@ const Importer = {
         Upload a .csv or .xlsx file with <strong>Admission No.</strong> and <strong>Marks</strong> columns
         (a header row is detected automatically — otherwise the first two columns are read as
         Admission No., Marks in that order). Matched by admission number against students in ${UI.esc(exam.klass)}.
+        <button type="button" class="btn btn-sm" id="marksTemplateBtn" style="margin-left:6px;"><i class="fa-solid fa-download"></i> Download class sheet</button>
       </p>
       <div id="marksPreviewWrap"></div>
       <div class="modal-actions">
@@ -308,6 +348,15 @@ const Importer = {
     `, (root) => {
       let parsed = [];
       root.querySelector('#cancelBtn').onclick = () => UI.closeModal();
+      // A ready-made sheet: this class's admission numbers and names, with an
+      // empty Marks column to fill in and upload back.
+      root.querySelector('#marksTemplateBtn').onclick = () => {
+        const rows = classStudents
+          .slice().sort((a, b) => (a.admissionNo || '').localeCompare(b.admissionNo || '', undefined, { numeric: true }) || a.name.localeCompare(b.name))
+          .map(x => [x.admissionNo || '', x.name, '']);
+        if (!rows.length) { UI.toast('No students in this class yet'); return; }
+        UI.downloadCSV(`marks-${exam.klass}-${subjectName}-${exam.type}-${exam.term}-${exam.year}`.replace(/\s+/g, '_'), ['Admission No.', 'Name', 'Marks'], rows);
+      };
 
       function renderPreview() {
         const wrap = root.querySelector('#marksPreviewWrap');
