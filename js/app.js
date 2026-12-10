@@ -166,6 +166,7 @@ const App = {
     if (avatarEl) avatarEl.textContent = UI.initials(user.name);
     if (nameEl) nameEl.textContent = user.name;
     if (roleEl) roleEl.textContent = user.role;
+    this.buildProfilePanel(user);
     if (syncEl) syncEl.textContent = `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
     // Notifications: low-performing learners needing intervention.
@@ -192,6 +193,186 @@ const App = {
     } else if (notifPanel) {
       notifPanel.innerHTML = `<div class="dropdown-empty">Nothing to show yet.</div>`;
     }
+  },
+
+  // Account card shown when the person clicks their name/avatar in the
+  // topbar. Filled straight away from the cached profile, then the e-mail
+  // and school name are added once they are known.
+  ROLE_NAMES: { superadmin: 'Super Admin', admin: 'Administrator', user: 'Teacher' },
+  buildProfilePanel(user) {
+    const panel = document.getElementById('userPanel');
+    if (!panel || !user) return;
+    const roleName = this.ROLE_NAMES[user.role] || user.role;
+    const canSettings = Auth.allowedRoutes().includes('settings');
+    panel.innerHTML = `
+      <div class="profile-card">
+        <div class="profile-head">
+          <span class="avatar profile-avatar">${UI.esc(UI.initials(user.name))}</span>
+          <div class="profile-id">
+            <div class="profile-name">${UI.esc(user.name)}</div>
+            <div class="profile-role">${UI.esc(roleName)}</div>
+          </div>
+        </div>
+        <div class="profile-rows">
+          <div class="profile-row"><i class="fa-regular fa-envelope"></i><span id="profileEmail">Loading…</span></div>
+          <div class="profile-row"><i class="fa-solid fa-school"></i><span id="profileSchool">${user.role === 'superadmin' ? 'All schools' : 'Loading…'}</span></div>
+        </div>
+        <div class="profile-actions">
+          ${canSettings ? '<button class="profile-btn" id="profileSettingsBtn"><i class="fa-solid fa-gear"></i> Settings</button>' : ''}
+          <button class="profile-btn" id="profilePwBtn"><i class="fa-solid fa-key"></i> Change password</button>
+          <button class="profile-btn profile-btn-danger" id="profileLogoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
+        </div>
+      </div>`;
+    // keep clicks inside the card from closing it
+    panel.onclick = (e) => e.stopPropagation();
+
+    const settingsBtn = panel.querySelector('#profileSettingsBtn');
+    if (settingsBtn) settingsBtn.onclick = () => { panel.classList.remove('open'); this.navigate('settings'); };
+    panel.querySelector('#profileLogoutBtn').onclick = async () => { await Auth.logout(); App.boot(); };
+    panel.querySelector('#profilePwBtn').onclick = () => { panel.classList.remove('open'); this.openChangePassword(); };
+
+    supabase.auth.getSession().then(({ data }) => {
+      const el = document.getElementById('profileEmail');
+      if (el) el.textContent = data?.session?.user?.email || '—';
+    }).catch(() => { const el = document.getElementById('profileEmail'); if (el) el.textContent = '—'; });
+    if (user.role !== 'superadmin' && user.school_id) {
+      Store.getSchool(user.school_id).then(sc => {
+        const el = document.getElementById('profileSchool');
+        if (el) el.textContent = sc?.name || '—';
+      }).catch(() => { const el = document.getElementById('profileSchool'); if (el) el.textContent = '—'; });
+    }
+  },
+
+  openChangePassword() {
+    UI.openModal(`
+      <h2>Change password</h2>
+      <div class="form-grid">
+        <div class="field full"><label>New password</label><input type="password" id="pw1" autocomplete="new-password" placeholder="At least 8 characters"></div>
+        <div class="field full"><label>Confirm new password</label><input type="password" id="pw2" autocomplete="new-password"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="pwCancel">Cancel</button>
+        <button class="btn btn-primary" id="pwSave">Update password</button>
+      </div>
+    `, (root) => {
+      root.querySelector('#pwCancel').onclick = () => UI.closeModal();
+      root.querySelector('#pwSave').onclick = async () => {
+        const a = root.querySelector('#pw1').value, b = root.querySelector('#pw2').value;
+        if (a.length < 8) { UI.toast('Use at least 8 characters'); return; }
+        if (a !== b) { UI.toast('The two passwords do not match'); return; }
+        const btn = root.querySelector('#pwSave'); btn.disabled = true;
+        const { error } = await supabase.auth.updateUser({ password: a });
+        if (error) { btn.disabled = false; UI.toast('Could not change password: ' + error.message); return; }
+        UI.closeModal(); UI.toast('Password updated');
+      };
+    });
+  },
+
+  initGlobalSearch() {
+    const input = document.getElementById('globalSearch');
+    if (!input) return;
+    const wrap = input.closest('.header-search');
+    let panel = wrap.querySelector('.search-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'search-panel'; wrap.appendChild(panel); }
+    let items = [], active = -1, timer = null;
+
+    const close = () => { panel.classList.remove('open'); active = -1; };
+    const setActive = (i) => {
+      active = i;
+      panel.querySelectorAll('.search-item').forEach((el, n) => el.classList.toggle('active', n === i));
+      const el = panel.querySelectorAll('.search-item')[i];
+      if (el) el.scrollIntoView({ block: 'nearest' });
+    };
+    const go = (it) => {
+      if (!it) return;
+      close(); input.value = ''; input.blur();
+      if (it.pending !== undefined) this._pendingStudentSearch = it.pending;
+      this.navigate(it.route);
+    };
+
+    const build = async (q) => {
+      const term = q.toLowerCase();
+      const routes = Auth.allowedRoutes();
+      const out = []; // {group, icon, title, sub, route, pending}
+      if (!Auth.currentUser()) return out;
+      let st = null;
+      try { if (Store.activeSchoolId) st = await Store.current(); } catch (e) { st = null; }
+      const has = (...xs) => xs.some(x => (x || '').toString().toLowerCase().includes(term));
+      const studentsRoute = routes.includes('students') ? 'students' : routes.includes('learners') ? 'learners' : null;
+
+      if (st) {
+        if (studentsRoute) {
+          st.students.filter(s => has(s.name, s.admissionNo, s.parentName, s.parentPhone, s.klass)).slice(0, 6).forEach(s =>
+            out.push({ group: 'Learners', icon: 'fa-user-graduate', title: s.name, sub: `${s.klass}${s.admissionNo ? ' · Adm ' + s.admissionNo : ''}`, route: studentsRoute, pending: s.admissionNo || s.name }));
+        }
+        const classRoute = routes.includes('classes') ? 'classes' : routes.includes('myClasses') ? 'myClasses' : null;
+        if (classRoute) {
+          st.classes.filter(c => has(c.label, c.teacherName)).slice(0, 4).forEach(c =>
+            out.push({ group: 'Classes', icon: 'fa-chalkboard', title: c.label, sub: c.teacherName ? 'Class teacher: ' + c.teacherName : 'Class / stream', route: classRoute }));
+        }
+        if (routes.includes('subjects')) {
+          st.subjects.filter(x => has(x.name)).slice(0, 4).forEach(x =>
+            out.push({ group: 'Subjects', icon: 'fa-book', title: x.name, sub: 'Subject', route: 'subjects' }));
+        }
+        const examRoute = routes.includes('exams') ? 'exams' : routes.includes('results') ? 'results' : null;
+        if (examRoute) {
+          const subj = new Map(st.subjects.map(x => [x.id, x.name]));
+          const seen = new Set();
+          st.exams.filter(e => has(e.type, e.term, e.year, e.klass, subj.get(e.subjectId))).forEach(e => {
+            const k = `${e.type}|${e.term}|${e.year}|${e.klass}`;
+            if (seen.has(k) || seen.size >= 4) return;
+            seen.add(k);
+            out.push({ group: 'Exams', icon: 'fa-file-pen', title: `${e.type} · ${e.klass}`, sub: `${e.term} ${e.year}`, route: examRoute });
+          });
+        }
+      }
+      routes.filter(r => has(Auth.ROUTE_LABELS[r])).slice(0, 4).forEach(r =>
+        out.push({ group: 'Go to page', icon: this.ROUTE_ICONS[r] || 'fa-circle', title: Auth.ROUTE_LABELS[r], sub: 'Open this page', route: r }));
+      return out;
+    };
+
+    const render = (q) => {
+      if (!items.length) {
+        panel.innerHTML = `<div class="search-empty">No matches for “${UI.esc(q)}”.<br><span>Try a learner's name, admission number, class, subject or page name.</span></div>`;
+        return;
+      }
+      let html = '', last = '';
+      items.forEach((it, i) => {
+        if (it.group !== last) { html += `<div class="search-group">${UI.esc(it.group)}</div>`; last = it.group; }
+        html += `<div class="search-item" data-i="${i}"><i class="fa-solid ${it.icon}"></i><span><b>${UI.esc(it.title)}</b><small>${UI.esc(it.sub)}</small></span></div>`;
+      });
+      panel.innerHTML = html;
+      panel.querySelectorAll('.search-item').forEach(el => {
+        el.onmousedown = (e) => { e.preventDefault(); go(items[Number(el.dataset.i)]); };
+        el.onmousemove = () => setActive(Number(el.dataset.i));
+      });
+    };
+
+    const run = async () => {
+      const q = input.value.trim();
+      if (!q) { items = []; close(); return; }
+      const mine = q;
+      const result = await build(q);
+      if (input.value.trim() !== mine) return; // typed on since
+      items = result; active = items.length ? 0 : -1;
+      render(q); panel.classList.add('open'); setActive(active);
+    };
+
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 140); });
+    input.addEventListener('focus', () => { if (input.value.trim()) run(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { close(); input.blur(); return; }
+      if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); setActive(Math.min(items.length - 1, active + 1)); return; }
+      if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); setActive(Math.max(0, active - 1)); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(timer);
+        if (items.length && active >= 0) { go(items[active]); return; }
+        // nothing listed yet (fast typist) — search now, then open the first hit
+        build(input.value.trim()).then(r => { if (r.length) go(r[0]); else run(); });
+      }
+    });
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
   },
 
   // Students averaging below the "Approaching Expectation" band
@@ -365,16 +546,9 @@ const App = {
       document.querySelectorAll('.dropdown-panel.open').forEach(p => p.classList.remove('open'));
     });
 
-    // Global header search: jumps to Students and pre-fills its filter.
-    const globalSearch = document.getElementById('globalSearch');
-    if (globalSearch) {
-      globalSearch.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter') return;
-        const q = globalSearch.value.trim();
-        this._pendingStudentSearch = q;
-        if (Auth.allowedRoutes().includes('students')) this.navigate('students');
-      });
-    }
+    // Global header search: type to see matching learners, classes, subjects,
+    // exams and pages; click (or Enter) to open one.
+    this.initGlobalSearch();
 
     // Mobile floating action button -> jump straight to Results entry.
     const fab = document.getElementById('fabEnterMarks');
