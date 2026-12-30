@@ -10,6 +10,82 @@ const App = {
     selectedExamId: null
   },
 
+  // Back / forward arrows. Each page visited is numbered in the browser's
+  // own history, so the arrows and the browser/phone back button agree.
+  _navFloor: null, // first page of this login: Back never goes past it
+  _navPos: -1,
+  _navTop: -1,     // furthest page Forward can reach
+
+  _exitArmed: false,
+
+  // Phone back button on the first page: keep one "exit" entry underneath it,
+  // so that Back asks before leaving. Armed on the first tap, because Android
+  // browsers skip history entries added before the person touches the page.
+  armExitGuard() {
+    if (this._exitArmed || !Auth.currentUser() || this._navFloor === null || this._navPos !== this._navFloor) return;
+    this._exitArmed = true;
+    const url = '#' + this.state.route;
+    history.replaceState({ cbeExit: true, cbePos: this._navPos }, '', url);
+    history.pushState({ cbePos: this._navPos + 1, cbeFloor: this._navPos + 1 }, '', url);
+    this._navFloor = this._navPos = this._navTop = this._navPos + 1;
+  },
+
+  onPopState(e) {
+    const s = e.state;
+    if (!s || !Auth.currentUser()) return;
+    if (typeof s.cbeFloor === 'number') { this._navFloor = s.cbeFloor; this._exitArmed = true; }
+    this._navPos = s.cbePos;
+    this._navTop = Math.max(this._navTop, s.cbePos);
+    this.updateHistoryButtons();
+    if (s.cbeExit) this.askExit();
+    else if (this._exitAsking) { this._exitAsking = false; UI.closeModal(); }
+  },
+
+  askExit() {
+    this._exitAsking = true;
+    this.closeMobileNav();
+    UI.openModal(`
+      <h2>Exit the app?</h2>
+      <p>Choose Stay to keep working.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="exitStayBtn">Stay</button>
+        <button class="btn btn-danger" id="exitYesBtn">Exit</button>
+      </div>
+    `, (root) => {
+      root.querySelector('#exitStayBtn').onclick = () => { this._exitAsking = false; UI.closeModal(); history.forward(); };
+      root.querySelector('#exitYesBtn').onclick = () => {
+        this._exitAsking = false;
+        UI.closeModal();
+        history.back(); // leaves if there is a page before the app
+        window.close(); // allowed by some browsers only
+        setTimeout(() => UI.toast('Press your back button once more to exit'), 400);
+      };
+    });
+  },
+
+  trackHistory(route) {
+    if (history.state && history.state.cbeExit) return; // waiting on the exit question
+    const floor = history.state && history.state.cbeFloor;
+    if (typeof floor === 'number') { this._navFloor = floor; this._exitArmed = true; } // e.g. after a reload
+    let pos = history.state && history.state.cbePos;
+    if (typeof pos !== 'number') {
+      pos = this._navPos + 1; // a new page: anything ahead of it is dropped
+      this._navTop = pos;
+    }
+    if (this._navFloor === null) this._navFloor = pos;
+    history.replaceState({ cbePos: pos, cbeFloor: this._navFloor }, '', '#' + route);
+    this._navPos = pos;
+    this._navTop = Math.max(this._navTop, pos);
+    this.updateHistoryButtons();
+  },
+
+  updateHistoryButtons() {
+    const back = document.getElementById('navBackBtn');
+    const fwd = document.getElementById('navForwardBtn');
+    if (back) back.disabled = this._navFloor === null || this._navPos <= this._navFloor;
+    if (fwd) fwd.disabled = this._navPos >= this._navTop;
+  },
+
   navigate(route) {
     this.state.route = route;
     location.hash = route;
@@ -135,6 +211,7 @@ const App = {
       this.state.route = Auth.defaultRoute();
     }
     const route = this.state.route;
+    this.trackHistory(route);
     document.getElementById('pageTitle').textContent = Auth.ROUTE_TITLES[route] || '';
     this.buildNav();
     document.querySelectorAll('.nav-item').forEach(btn => {
@@ -413,6 +490,9 @@ const App = {
   },
 
   showLogin() {
+    this._navFloor = null; // the next login starts its own history
+    this._exitArmed = false;
+    if (history.state) history.replaceState(null, '');
     document.getElementById('homeRoot').style.display = 'none';
     document.getElementById('appRoot').style.display = 'none';
     document.getElementById('loginRoot').style.display = 'flex';
@@ -556,6 +636,13 @@ const App = {
       if (Auth.allowedRoutes().includes('results')) this.navigate('results');
     });
 
+    document.getElementById('navBackBtn').addEventListener('click', () => history.back());
+    document.getElementById('navForwardBtn').addEventListener('click', () => history.forward());
+
+    window.addEventListener('popstate', (e) => this.onPopState(e));
+    // capture phase: runs before the tapped button changes the page
+    document.addEventListener('click', () => this.armExitGuard(), true);
+
     window.addEventListener('hashchange', () => {
       if (!Auth.currentUser()) {
         const r = (location.hash || '').replace('#', '');
@@ -564,6 +651,7 @@ const App = {
       }
       const r = (location.hash || '').replace('#', '');
       if (Auth.allowedRoutes().includes(r)) {
+        if (!(history.state && history.state.cbeExit)) UI.closeModal();
         this.state.route = r;
         this.renderShell();
       }

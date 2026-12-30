@@ -439,6 +439,8 @@ h1, h2, h3, h4 {
   letter-spacing: -0.2px;
 }
 
+.history-nav { display: flex; gap: 6px; }
+.history-nav .icon-btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
 .topbar-title-block { display: flex; flex-direction: column; gap: 1px; }
 .topbar-welcome { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
 
