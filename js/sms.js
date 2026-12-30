@@ -47,7 +47,7 @@ const SmsUtil = {
   // Point this at wherever you're hosting the built APK (Google Drive
   // share link, GitHub Releases asset, your own server, Supabase
   // Storage public bucket, etc.) — leave it blank to hide the button.
-  GATEWAY_APK_URL: 'https://drive.google.com/file/d/1sbLL64IZ83nDXf04vcUTTtQHgj5J4Lt2/view?usp=sharing',
+  GATEWAY_APK_URL: 'https://drive.google.com/file/d/16zlo85G_aDCQ64xH-o1ivxzF-96gmnki/view?usp=sharing',
 
   PLACEHOLDERS: ['student_name', 'parent_name', 'class', 'school_name', 'average', 'position', 'level'],
 
