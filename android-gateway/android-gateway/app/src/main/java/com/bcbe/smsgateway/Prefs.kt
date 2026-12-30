@@ -43,7 +43,13 @@ object Prefs {
     // Change this to your own project's URL before building — see
     // SMS_GATEWAY_SETUP.md. Falls back to the value baked in at
     // BuildConfig/first-run if the admin has already set one.
-    fun supabaseUrl(context: Context): String = prefs(context).getString(KEY_SUPABASE_URL, "") ?: ""
+    // Pre-filled with this project's URL so every new phone only needs a
+    // pairing code. Still editable on the phone if you ever move projects.
+    private const val DEFAULT_SUPABASE_URL = "https://gxebywxbkeqigabajffi.supabase.co"
+    fun supabaseUrl(context: Context): String {
+        val saved = prefs(context).getString(KEY_SUPABASE_URL, "") ?: ""
+        return if (saved.isNotBlank()) saved else DEFAULT_SUPABASE_URL
+    }
     fun setSupabaseUrl(context: Context, url: String) = prefs(context).edit().putString(KEY_SUPABASE_URL, url.trim().trimEnd('/')).apply()
 
     fun savePairing(context: Context, deviceId: String, deviceToken: String, deviceName: String) {

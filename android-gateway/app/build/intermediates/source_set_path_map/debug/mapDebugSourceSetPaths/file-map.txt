@@ -1,0 +1,42 @@
+com.bcbe.smsgateway.app-core-1.13.1-0 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\04f4b6e3f70e7f91a3799404b0656b92\workspace\transformed\core-1.13.1\res
+com.bcbe.smsgateway.app-core-ktx-1.13.1-1 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\0b789fde70a0219399f20a0a4eabe0da\workspace\transformed\core-ktx-1.13.1\res
+com.bcbe.smsgateway.app-sqlite-framework-2.3.0-2 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\0d3b89e6d20e01cfad782fbe503c2409\workspace\transformed\sqlite-framework-2.3.0\res
+com.bcbe.smsgateway.app-profileinstaller-1.3.1-3 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\1762b233300aa9e46144ddf99e1ff126\workspace\transformed\profileinstaller-1.3.1\res
+com.bcbe.smsgateway.app-lifecycle-viewmodel-savedstate-2.6.2-4 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\1dff499f7f9b5cae8e383c7a46c75c5c\workspace\transformed\lifecycle-viewmodel-savedstate-2.6.2\res
+com.bcbe.smsgateway.app-startup-runtime-1.1.1-5 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\1f4efedaeec9833b3bff9026c30c9780\workspace\transformed\startup-runtime-1.1.1\res
+com.bcbe.smsgateway.app-emoji2-1.3.0-6 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\2d751316b3b97551feeb01832792cc41\workspace\transformed\emoji2-1.3.0\res
+com.bcbe.smsgateway.app-coordinatorlayout-1.1.0-7 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\35ccebad04e9378ab3bd36bd6a2dac3c\workspace\transformed\coordinatorlayout-1.1.0\res
+com.bcbe.smsgateway.app-work-runtime-2.9.1-8 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\res
+com.bcbe.smsgateway.app-activity-1.8.0-9 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3d56ba705d89c74b11bb47ae8cd3385d\workspace\transformed\activity-1.8.0\res
+com.bcbe.smsgateway.app-lifecycle-process-2.6.2-10 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\4f33072ec4e3b4f73b2bcdc2753eb7f1\workspace\transformed\lifecycle-process-2.6.2\res
+com.bcbe.smsgateway.app-security-crypto-1.1.0-alpha06-11 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\5ffd6d3fc808dfaa36bd5ca9416bec96\workspace\transformed\security-crypto-1.1.0-alpha06\res
+com.bcbe.smsgateway.app-recyclerview-1.1.0-12 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\615ead868b18e61f7beeeea77debe2d0\workspace\transformed\recyclerview-1.1.0\res
+com.bcbe.smsgateway.app-constraintlayout-2.1.4-13 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\6497567606c225db57057cb0f6931a00\workspace\transformed\constraintlayout-2.1.4\res
+com.bcbe.smsgateway.app-savedstate-1.2.1-14 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\6c58308179809716356ed10e74438992\workspace\transformed\savedstate-1.2.1\res
+com.bcbe.smsgateway.app-room-ktx-2.5.0-15 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\6c994a26b0212481bc1f95b67d02e226\workspace\transformed\room-ktx-2.5.0\res
+com.bcbe.smsgateway.app-work-runtime-ktx-2.9.1-16 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\7410fdb63293360cb3ad357ae914ea74\workspace\transformed\work-runtime-ktx-2.9.1\res
+com.bcbe.smsgateway.app-lifecycle-runtime-2.6.2-17 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\82d62ae83a501ac02fb7d6f6f271fc13\workspace\transformed\lifecycle-runtime-2.6.2\res
+com.bcbe.smsgateway.app-appcompat-1.7.0-18 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\8f95fba8dde4a47f4bf61dd6b3159e33\workspace\transformed\appcompat-1.7.0\res
+com.bcbe.smsgateway.app-emoji2-views-helper-1.3.0-19 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\9bb23c5f42e2aea10859c8ceead9180a\workspace\transformed\emoji2-views-helper-1.3.0\res
+com.bcbe.smsgateway.app-transition-1.5.0-20 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\a28d6961c111420717fbf95772ca7405\workspace\transformed\transition-1.5.0\res
+com.bcbe.smsgateway.app-lifecycle-livedata-core-2.6.2-21 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\af9d4dbcb5fcdf3a47a5e9ab736a1618\workspace\transformed\lifecycle-livedata-core-2.6.2\res
+com.bcbe.smsgateway.app-cardview-1.0.0-22 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\b4935a6e2b04572ed53d02aef0d81186\workspace\transformed\cardview-1.0.0\res
+com.bcbe.smsgateway.app-viewpager2-1.0.0-23 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\b964a36aa11ff564929a44d507b5af70\workspace\transformed\viewpager2-1.0.0\res
+com.bcbe.smsgateway.app-room-runtime-2.5.0-24 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\bd1f81ff1f117874730fab806dce0e9f\workspace\transformed\room-runtime-2.5.0\res
+com.bcbe.smsgateway.app-lifecycle-viewmodel-2.6.2-25 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\c0f8807dceb1977b55fc47620c18d953\workspace\transformed\lifecycle-viewmodel-2.6.2\res
+com.bcbe.smsgateway.app-lifecycle-service-2.6.2-26 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\cd9d6c6dacd448de79dbad5d5c986226\workspace\transformed\lifecycle-service-2.6.2\res
+com.bcbe.smsgateway.app-sqlite-2.3.0-27 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\d3a2f970f4e0655aabc3f70c805632e8\workspace\transformed\sqlite-2.3.0\res
+com.bcbe.smsgateway.app-fragment-1.5.4-28 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\dbe09449c84f00d60449b352e4f2551b\workspace\transformed\fragment-1.5.4\res
+com.bcbe.smsgateway.app-lifecycle-livedata-2.6.2-29 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\e1e5923ab137794cc7aa0f311a60c8a2\workspace\transformed\lifecycle-livedata-2.6.2\res
+com.bcbe.smsgateway.app-material-1.12.0-30 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\e3666fe8cd1a0fc6a1f9c8dd95d8c29e\workspace\transformed\material-1.12.0\res
+com.bcbe.smsgateway.app-drawerlayout-1.1.1-31 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\edacb63699be5c99438febc38b076c07\workspace\transformed\drawerlayout-1.1.1\res
+com.bcbe.smsgateway.app-core-runtime-2.2.0-32 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\ef300a5cad29e5943ac78d5707626285\workspace\transformed\core-runtime-2.2.0\res
+com.bcbe.smsgateway.app-appcompat-resources-1.7.0-33 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\f60340cf33834920a7b93dbec6336293\workspace\transformed\appcompat-resources-1.7.0\res
+com.bcbe.smsgateway.app-annotation-experimental-1.4.0-34 C:\Users\Administrator\.gradle\caches\9.3.0\transforms\ff258ec291ab47687d663318d0db60d1\workspace\transformed\annotation-experimental-1.4.0\res
+com.bcbe.smsgateway.app-pngs-35 C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\build\generated\res\pngs\debug
+com.bcbe.smsgateway.app-resValues-36 C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\build\generated\res\resValues\debug
+com.bcbe.smsgateway.app-packageDebugResources-37 C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.bcbe.smsgateway.app-packageDebugResources-38 C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.bcbe.smsgateway.app-debug-39 C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.bcbe.smsgateway.app-debug-40 C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\debug\res
+com.bcbe.smsgateway.app-main-41 C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\res

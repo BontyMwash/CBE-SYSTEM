@@ -189,3 +189,18 @@ If it still does not send, check in order: (1) Gateway Devices shows the phone
 **Online**, (2) the gateway app says "Idle — waiting for messages" or "Sending…",
 (3) the Edge Functions `sms-get-queue` and `sms-update-result` are deployed,
 (4) History -> View on the campaign shows the error text for each message.
+
+
+---
+
+## Adding more phones (every phone pairs on its own)
+
+The same APK installs on any number of Android phones. Each phone needs **its own** pairing code — a code works once and expires after 15 minutes.
+
+1. **Copy the APK** to the new phone (WhatsApp, USB, Drive) and open it. If Android blocks it, allow *Install unknown apps* for the app you opened it from. Android 8 or newer is required.
+2. In the web app: **SMS → Gateway Devices → + Pair a phone**. Use the code shown on the screen (pair one phone at a time).
+3. On the new phone, open **CBE SMS Gateway** → check the project URL → type the code → **Pair device**.
+4. Allow **Send SMS** and **Notifications** when asked, tap **Start Gateway**, and allow *Unrestricted / no battery optimisation* for the app.
+5. In **Gateway Devices** the phone should turn **Online** within a minute. Use **Send a test SMS** to confirm.
+
+Notes: Android only (iPhones cannot send SMS this way); the phone needs a SIM with airtime/bundles; with several phones online a campaign is shared between them, or you can pin it to one phone in the composer. If you rebuild the app with the updated `Prefs.kt`, the project URL is pre-filled so new phones only need the code.
