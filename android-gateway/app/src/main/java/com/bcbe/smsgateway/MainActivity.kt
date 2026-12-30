@@ -52,17 +52,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.supabaseUrlInput.setText(Prefs.supabaseUrl(this))
-        binding.saveUrlBtn.setOnClickListener {
-            val url = binding.supabaseUrlInput.text.toString().trim()
-            if (url.isEmpty()) { Toast.makeText(this, "Enter your project's Supabase URL first", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-            Prefs.setSupabaseUrl(this, url)
-            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show()
-        }
-
         binding.pairBtn.setOnClickListener { onPairClicked() }
         binding.toggleGatewayBtn.setOnClickListener { onToggleGateway() }
         binding.batteryOptBtn.setOnClickListener { requestBatteryOptimizationExemption() }
         binding.unpairBtn.setOnClickListener { onUnpair() }
+        binding.simBtn.setOnClickListener { chooseSim() }
+        refreshSimButton()
 
         requestRuntimePermissions()
         refreshUiForPairingState()
@@ -78,15 +73,41 @@ class MainActivity : AppCompatActivity() {
         uiHandler.removeCallbacks(statusPoller)
     }
 
+    private fun chooseSim() {
+        if (!Sims.allowed(this)) {
+            permissionLauncher.launch(arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE))
+            Toast.makeText(this, "Allow the Phone permission, then tap this button again. If no prompt appears, allow it in Settings > Apps > CBE SMS Gateway > Permissions.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val sims = Sims.list(this)
+        if (sims.isEmpty()) { Toast.makeText(this, "No active SIM card found.", Toast.LENGTH_LONG).show(); return }
+        val names = (listOf("Phone default") + sims.map { it.label }).toTypedArray()
+        val current = sims.indexOfFirst { it.id == Prefs.simId(this) } + 1
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Send SMS using")
+            .setSingleChoiceItems(names, current) { dialog, which ->
+                if (which == 0) Prefs.setSim(this, -1, "")
+                else Prefs.setSim(this, sims[which - 1].id, sims[which - 1].label)
+                refreshSimButton()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun refreshSimButton() {
+        val label = if (Prefs.simId(this) == -1) "Phone default" else Prefs.simLabel(this)
+        binding.simBtn.text = "Send SMS using: $label"
+    }
+
     private fun requestRuntimePermissions() {
-        val needed = mutableListOf(Manifest.permission.SEND_SMS)
+        val needed = mutableListOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) needed.add(Manifest.permission.POST_NOTIFICATIONS)
         val missing = needed.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isNotEmpty()) permissionLauncher.launch(missing.toTypedArray())
     }
 
     private fun onPairClicked() {
-        if (Prefs.supabaseUrl(this).isEmpty()) { Toast.makeText(this, "Save your Supabase URL first", Toast.LENGTH_SHORT).show(); return }
         val code = binding.pairCodeInput.text.toString().trim().uppercase()
         if (code.isEmpty()) { Toast.makeText(this, "Enter the pairing code", Toast.LENGTH_SHORT).show(); return }
         val phone = binding.phoneNumberInput.text.toString().trim()
@@ -116,9 +137,23 @@ class MainActivity : AppCompatActivity() {
         if (GatewayService.isRunning) {
             GatewayServiceController.stop(this)
         } else {
+            // Don't start (and then fail every message with "does not have
+            // SEND_SMS") unless the SMS permission is really granted.
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "Allow SMS first: Settings > Apps > CBE SMS Gateway > Permissions > SMS > Allow. (If it is greyed out: tap the 3 dots on the App info screen > Allow restricted settings.)", Toast.LENGTH_LONG).show()
+                permissionLauncher.launch(arrayOf(Manifest.permission.SEND_SMS))
+                openAppSettings()
+                return
+            }
             GatewayServiceController.start(this)
         }
         uiHandler.postDelayed({ refreshStatusText() }, 300)
+    }
+
+    private fun openAppSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        } catch (e: Exception) { /* settings screen not available */ }
     }
 
     private fun onUnpair() {

@@ -41,10 +41,10 @@ public final class ActivityMainBinding implements ViewBinding {
   public final EditText phoneNumberInput;
 
   @NonNull
-  public final Button saveUrlBtn;
+  public final LinearLayout setupSection;
 
   @NonNull
-  public final LinearLayout setupSection;
+  public final Button simBtn;
 
   @NonNull
   public final LinearLayout statusSection;
@@ -64,7 +64,7 @@ public final class ActivityMainBinding implements ViewBinding {
   private ActivityMainBinding(@NonNull ScrollView rootView, @NonNull Button batteryOptBtn,
       @NonNull Button pairBtn, @NonNull EditText pairCodeInput, @NonNull TextView pairedDeviceText,
       @NonNull LinearLayout pairingSection, @NonNull EditText phoneNumberInput,
-      @NonNull Button saveUrlBtn, @NonNull LinearLayout setupSection,
+      @NonNull LinearLayout setupSection, @NonNull Button simBtn,
       @NonNull LinearLayout statusSection, @NonNull TextView statusText,
       @NonNull EditText supabaseUrlInput, @NonNull Button toggleGatewayBtn,
       @NonNull Button unpairBtn) {
@@ -75,8 +75,8 @@ public final class ActivityMainBinding implements ViewBinding {
     this.pairedDeviceText = pairedDeviceText;
     this.pairingSection = pairingSection;
     this.phoneNumberInput = phoneNumberInput;
-    this.saveUrlBtn = saveUrlBtn;
     this.setupSection = setupSection;
+    this.simBtn = simBtn;
     this.statusSection = statusSection;
     this.statusText = statusText;
     this.supabaseUrlInput = supabaseUrlInput;
@@ -147,15 +147,15 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.saveUrlBtn;
-      Button saveUrlBtn = ViewBindings.findChildViewById(rootView, id);
-      if (saveUrlBtn == null) {
-        break missingId;
-      }
-
       id = R.id.setupSection;
       LinearLayout setupSection = ViewBindings.findChildViewById(rootView, id);
       if (setupSection == null) {
+        break missingId;
+      }
+
+      id = R.id.simBtn;
+      Button simBtn = ViewBindings.findChildViewById(rootView, id);
+      if (simBtn == null) {
         break missingId;
       }
 
@@ -190,8 +190,8 @@ public final class ActivityMainBinding implements ViewBinding {
       }
 
       return new ActivityMainBinding((ScrollView) rootView, batteryOptBtn, pairBtn, pairCodeInput,
-          pairedDeviceText, pairingSection, phoneNumberInput, saveUrlBtn, setupSection,
-          statusSection, statusText, supabaseUrlInput, toggleGatewayBtn, unpairBtn);
+          pairedDeviceText, pairingSection, phoneNumberInput, setupSection, simBtn, statusSection,
+          statusText, supabaseUrlInput, toggleGatewayBtn, unpairBtn);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

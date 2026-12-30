@@ -2,8 +2,8 @@
 <!-- Copyright (c) 2026 B~CBE Analytics. All rights reserved. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.bcbe.smsgateway"
-    android:versionCode="1"
-    android:versionName="1.0" >
+    android:versionCode="3"
+    android:versionName="1.2" >
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -11,6 +11,8 @@
 
     <!-- Core: actually sending the SMS via the phone's own SIM. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Only to list the SIM cards so one can be chosen for sending. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <!--
          Networking to Supabase Edge Functions (normal permissions,

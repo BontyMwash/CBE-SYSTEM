@@ -13,8 +13,8 @@ id pairCodeInput
 id pairedDeviceText
 id pairingSection
 id phoneNumberInput
-id saveUrlBtn
 id setupSection
+id simBtn
 id statusSection
 id statusText
 id supabaseUrlInput

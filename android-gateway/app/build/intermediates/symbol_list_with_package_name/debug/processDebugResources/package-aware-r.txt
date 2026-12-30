@@ -3476,7 +3476,6 @@ id right_icon
 id right_side
 id rounded
 id row_index_key
-id saveUrlBtn
 id save_non_transition_alpha
 id save_overlay_view
 id sawtooth
@@ -3507,6 +3506,7 @@ id shortcut
 id showCustom
 id showHome
 id showTitle
+id simBtn
 id sin
 id skipCollapsed
 id skipped

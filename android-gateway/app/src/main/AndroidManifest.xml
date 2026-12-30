@@ -4,6 +4,8 @@
 
     <!-- Core: actually sending the SMS via the phone's own SIM. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Only to list the SIM cards so one can be chosen for sending. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <!-- Networking to Supabase Edge Functions (normal permissions,
          no runtime prompt). -->

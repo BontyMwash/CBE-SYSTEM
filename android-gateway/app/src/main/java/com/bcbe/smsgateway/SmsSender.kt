@@ -26,8 +26,19 @@ object SmsSender {
     data class SendOutcome(val success: Boolean, val errorMessage: String?)
 
     suspend fun send(context: Context, phone: String, message: String): SendOutcome = suspendCancellableCoroutine { cont ->
-        val smsManager = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(SmsManager::class.java)
-        else @Suppress("DEPRECATION") SmsManager.getDefault()
+        // Never fall back to the other SIM: that would spend the wrong line's airtime.
+        val simId = Prefs.simId(context)
+        if (simId != -1 && Sims.list(context).none { it.id == simId }) {
+            cont.resume(SendOutcome(false, "Chosen SIM (${Prefs.simLabel(context)}) is not available. Choose it again in the gateway app."))
+            return@suspendCancellableCoroutine
+        }
+        val smsManager: SmsManager = if (Build.VERSION.SDK_INT >= 31) {
+            val base = context.getSystemService(SmsManager::class.java)
+            if (simId == -1) base else base.createForSubscriptionId(simId)
+        } else {
+            @Suppress("DEPRECATION")
+            if (simId == -1) SmsManager.getDefault() else SmsManager.getSmsManagerForSubscriptionId(simId)
+        }
 
         val parts = smsManager.divideMessage(message)
         val actionBase = "com.bcbe.smsgateway.SMS_SENT_${System.nanoTime()}"

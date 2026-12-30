@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-62:12
-INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-62:12
-INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-62:12
-INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-62:12
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-64:12
+INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-64:12
+INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-64:12
+INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:3:1-64:12
 MERGED from [androidx.databinding:viewbinding:8.5.0] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\cd56ef3ce696ab07f5b297dc7c81019e\workspace\transformed\viewbinding-8.5.0\AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\e3666fe8cd1a0fc6a1f9c8dd95d8c29e\workspace\transformed\material-1.12.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\6497567606c225db57057cb0f6931a00\workspace\transformed\constraintlayout-2.1.4\AndroidManifest.xml:2:1-11:12
@@ -66,49 +66,53 @@ uses-permission#android.permission.SEND_SMS
 ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:6:5-67
 	android:name
 		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:6:22-64
+uses-permission#android.permission.READ_PHONE_STATE
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:8:5-75
+	android:name
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:8:22-72
 uses-permission#android.permission.INTERNET
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:10:5-67
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:12:5-67
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:10:22-64
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:12:22-64
 uses-permission#android.permission.ACCESS_NETWORK_STATE
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:11:5-79
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:13:5-79
 MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:24:5-79
 MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:24:5-79
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:11:22-76
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:13:22-76
 uses-permission#android.permission.FOREGROUND_SERVICE
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:16:5-77
-MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:26:5-77
-MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:26:5-77
-	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:16:22-74
-uses-permission#android.permission.FOREGROUND_SERVICE_DATA_SYNC
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:17:5-87
-	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:17:22-84
-uses-permission#android.permission.POST_NOTIFICATIONS
 ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:18:5-77
+MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:26:5-77
+MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:26:5-77
 	android:name
 		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:18:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE_DATA_SYNC
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:19:5-87
+	android:name
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:19:22-84
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:20:5-77
+	android:name
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:20:22-74
 uses-permission#android.permission.WAKE_LOCK
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:19:5-68
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:21:5-68
 MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:23:5-68
 MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:23:5-68
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:19:22-65
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:21:22-65
 uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:24:5-81
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:26:5-81
 MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:25:5-81
 MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\3bddad7e04bd3d0eac3228e8a5725498\workspace\transformed\work-runtime-2.9.1\AndroidManifest.xml:25:5-81
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:24:22-78
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:26:22-78
 uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:29:5-95
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:31:5-95
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:29:22-92
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:31:22-92
 application
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:31:5-61:19
-INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:31:5-61:19
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:33:5-63:19
+INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:33:5-63:19
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\e3666fe8cd1a0fc6a1f9c8dd95d8c29e\workspace\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\e3666fe8cd1a0fc6a1f9c8dd95d8c29e\workspace\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\6497567606c225db57057cb0f6931a00\workspace\transformed\constraintlayout-2.1.4\AndroidManifest.xml:9:5-20
@@ -134,53 +138,53 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\Administrator\.gra
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.13.1] C:\Users\Administrator\.gradle\caches\9.3.0\transforms\04f4b6e3f70e7f91a3799404b0656b92\workspace\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
 	android:label
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:34:9-41
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:36:9-41
 	android:icon
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:33:9-45
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:35:9-45
 	android:allowBackup
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:32:9-36
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:34:9-36
 	android:theme
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:35:9-51
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:37:9-51
 	android:usesCleartextTraffic
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:36:9-45
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:38:9-45
 activity#com.bcbe.smsgateway.MainActivity
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:38:9-46:20
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:40:9-48:20
 	android:launchMode
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:41:13-43
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:43:13-43
 	android:exported
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:40:13-36
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:42:13-36
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:39:13-41
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:41:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:42:13-45:29
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:44:13-47:29
 action#android.intent.action.MAIN
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:43:17-69
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:45:17-69
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:43:25-66
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:45:25-66
 category#android.intent.category.LAUNCHER
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:44:17-77
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:46:17-77
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:44:27-74
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:46:27-74
 service#com.bcbe.smsgateway.GatewayService
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:48:9-51:56
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:50:9-53:56
 	android:exported
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:50:13-37
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:52:13-37
 	android:foregroundServiceType
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:51:13-53
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:53:13-53
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:49:13-43
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:51:13-43
 receiver#com.bcbe.smsgateway.BootReceiver
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:53:9-59:20
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:55:9-61:20
 	android:exported
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:55:13-36
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:57:13-36
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:54:13-41
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:56:13-41
 intent-filter#action:name:android.intent.action.BOOT_COMPLETED
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:56:13-58:29
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:58:13-60:29
 action#android.intent.action.BOOT_COMPLETED
-ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:57:17-79
+ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:59:17-79
 	android:name
-		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:57:25-76
+		ADDED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml:59:25-76
 uses-sdk
 INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\Administrator\B-CBE SYSTEM\CBE-SYSTEM\android-gateway\app\src\main\AndroidManifest.xml
