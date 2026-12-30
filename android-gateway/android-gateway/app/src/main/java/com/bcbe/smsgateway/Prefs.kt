@@ -40,17 +40,10 @@ object Prefs {
     fun deviceId(context: Context): String? = prefs(context).getString(KEY_DEVICE_ID, null)
     fun deviceName(context: Context): String = prefs(context).getString(KEY_DEVICE_NAME, "CBE SMS Gateway") ?: "CBE SMS Gateway"
 
-    // Change this to your own project's URL before building — see
-    // SMS_GATEWAY_SETUP.md. Falls back to the value baked in at
-    // BuildConfig/first-run if the admin has already set one.
-    // Pre-filled with this project's URL so every new phone only needs a
-    // pairing code. Still editable on the phone if you ever move projects.
-    private const val DEFAULT_SUPABASE_URL = "https://gxebywxbkeqigabajffi.supabase.co"
-    fun supabaseUrl(context: Context): String {
-        val saved = prefs(context).getString(KEY_SUPABASE_URL, "") ?: ""
-        return if (saved.isNotBlank()) saved else DEFAULT_SUPABASE_URL
-    }
-    fun setSupabaseUrl(context: Context, url: String) = prefs(context).edit().putString(KEY_SUPABASE_URL, url.trim().trimEnd('/')).apply()
+    // The project URL is fixed in the app and cannot be edited on the phone.
+    // If the school ever moves to another project, change it here and rebuild.
+    private const val PROJECT_URL = "https://gxebywxbkeqigabajffi.supabase.co"
+    fun supabaseUrl(context: Context): String = PROJECT_URL
 
     fun savePairing(context: Context, deviceId: String, deviceToken: String, deviceName: String) {
         prefs(context).edit()
@@ -65,6 +58,11 @@ object Prefs {
             .remove(KEY_DEVICE_ID).remove(KEY_DEVICE_TOKEN).remove(KEY_DEVICE_NAME)
             .apply()
     }
+
+    // Which SIM sends the SMS. -1 = the phone's default SMS SIM.
+    fun simId(context: Context): Int = prefs(context).getInt("sim_id", -1)
+    fun simLabel(context: Context): String = prefs(context).getString("sim_label", "") ?: ""
+    fun setSim(context: Context, id: Int, label: String) = prefs(context).edit().putInt("sim_id", id).putString("sim_label", label).apply()
 
     fun setGatewayRunning(context: Context, running: Boolean) = prefs(context).edit().putBoolean(KEY_GATEWAY_RUNNING, running).apply()
     fun wasGatewayRunning(context: Context): Boolean = prefs(context).getBoolean(KEY_GATEWAY_RUNNING, false)

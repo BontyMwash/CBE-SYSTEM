@@ -46,12 +46,9 @@
                 android:hint="https://your-project.supabase.co"
                 android:textColor="@color/cbe_text"
                 android:textColorHint="@color/cbe_hint"
-                android:inputType="textUri" />
-            <Button
-                android:id="@+id/saveUrlBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Save" />
+                android:inputType="textUri"
+                android:enabled="false"
+                android:focusable="false" />
         </LinearLayout>
 
         <!-- Pairing -->
@@ -130,6 +127,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Start Gateway" />
+
+            <Button
+                android:id="@+id/simBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Send SMS using: Phone default" />
 
             <Button
                 android:id="@+id/batteryOptBtn"
