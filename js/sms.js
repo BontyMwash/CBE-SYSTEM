@@ -183,10 +183,11 @@ const SmsStore = {
   // Gateway Handling: still queues, just waits for a phone to come
   // online). Chunks the insert since a whole-school campaign can be
   // several hundred rows.
-  async createCampaign(schoolId, { campaignName, message, source, recipients, deviceIds }) {
+  async createCampaign(schoolId, { campaignName, message, source, recipients, deviceIds, scheduledAt }) {
     const { data: campaign, error: cErr } = await supabase.from('sms_campaigns').insert({
       school_id: schoolId, campaign_name: campaignName, message, source: source || 'manual',
-      created_by: Auth.currentUser().id, status: 'queued', started_at: new Date().toISOString()
+      created_by: Auth.currentUser().id, status: 'queued', started_at: new Date().toISOString(),
+      scheduled_at: scheduledAt || null
     }).select().single();
     Store._throwIfError('createCampaign', cErr);
 
@@ -199,7 +200,8 @@ const SmsStore = {
       device_id: (deviceIds && deviceIds.length) ? deviceIds[i % deviceIds.length] : null,
       student_id: r.studentId || null,
       phone_number: r.phone,
-      message: r.message
+      message: r.message,
+      scheduled_at: scheduledAt || null
     }));
 
     const CHUNK = 200;
@@ -253,9 +255,15 @@ Views.sms = async function () {
 
   const TABS = [
     { id: 'dashboard', label: 'Dashboard', icon: 'fa-gauge-high' },
-    { id: 'compose', label: 'Bulk SMS', icon: 'fa-paper-plane' },
+    { id: 'compose', label: 'Compose SMS', icon: 'fa-paper-plane' },
+    { id: 'recipients', label: 'Recipients', icon: 'fa-users' },
+    { id: 'templates', label: 'SMS Templates', icon: 'fa-file-lines' },
+    { id: 'scheduled', label: 'Scheduled SMS', icon: 'fa-calendar-check' },
     { id: 'history', label: 'History', icon: 'fa-clock-rotate-left' },
-    { id: 'templates', label: 'Templates', icon: 'fa-file-lines' },
+    { id: 'reports', label: 'Delivery Reports', icon: 'fa-chart-column' },
+    { id: 'credits', label: 'SMS Credits', icon: 'fa-wallet' },
+    { id: 'alerts', label: 'Academic Alerts', icon: 'fa-graduation-cap' },
+    { id: 'announce', label: 'Announcements', icon: 'fa-bullhorn' },
     { id: 'devices', label: 'Gateway Devices', icon: 'fa-mobile-screen-button' },
     { id: 'settings', label: 'Settings', icon: 'fa-gear' }
   ];
@@ -280,6 +288,12 @@ Views.sms = async function () {
     else if (SmsUI.tab === 'templates') await renderTemplates();
     else if (SmsUI.tab === 'devices') await renderDevices();
     else if (SmsUI.tab === 'settings') await renderSettings();
+    else if (SmsUI.tab === 'recipients') await SmsExtra.recipients({ schoolId, st });
+    else if (SmsUI.tab === 'scheduled') await SmsExtra.scheduled({ schoolId, st });
+    else if (SmsUI.tab === 'reports') await SmsExtra.reports({ schoolId, st });
+    else if (SmsUI.tab === 'credits') await SmsExtra.credits({ schoolId, st });
+    else if (SmsUI.tab === 'alerts') await SmsExtra.alerts({ schoolId, st });
+    else if (SmsUI.tab === 'announce') await SmsExtra.announcements({ schoolId, st });
     else await renderDashboard();
   } catch (e) {
     document.getElementById('smsBody').innerHTML = `<div class="empty"><div class="empty-title">Couldn't load this</div><p>${UI.esc(e.message || String(e))}</p></div>`;
@@ -456,6 +470,7 @@ Views.sms = async function () {
             </select>
           </div>` : ''}
 
+          <div class="field full">${SmsExtra.scheduleField('smsWhen')}</div>
           <div class="field full">
             <p class="field-hint">Recipients matched: <strong id="smsRecipientCount">0</strong></p>
             <div class="sms-preview-box" id="smsPreview">Preview will appear here.</div>
@@ -755,17 +770,26 @@ Views.sms = async function () {
       document.getElementById('smsPreview').innerHTML = previewSample ? highlightUnresolved(previewSample.message) : UI.esc(msgTemplate || 'Preview will appear here.');
     }
     refreshPreview();
+    if (SmsUI.useTemplate) {
+      const sel = document.getElementById('smsTemplateSel');
+      sel.value = SmsUI.useTemplate; SmsUI.useTemplate = null;
+      sel.onchange({ target: sel });
+    }
 
     document.getElementById('smsSendBtn').onclick = async () => {
       const campaignName = document.getElementById('smsCampaignName').value.trim();
       const msgTemplate = document.getElementById('smsMessage').value.trim();
       if (!campaignName) { UI.toast('Give this campaign a name'); return; }
       if (!msgTemplate) { UI.toast('Write a message first'); return; }
+      const blanks = msgTemplate.match(/\[[^\]\n]+\]/g);
+      if (blanks) { UI.toast('Fill in or remove: ' + [...new Set(blanks)].join(', ')); return; }
 
       const recipients = currentRecipients();
       const valid = recipients.filter(r => r.normalizedPhone);
       if (valid.length === 0) { UI.toast('No valid recipient phone numbers found'); return; }
 
+      const sch = SmsExtra.readSchedule('smsWhen');
+      if (!sch.ok) { UI.toast(sch.msg); return; }
       const deviceSel = document.getElementById('smsDeviceSel');
       const chosenDevice = deviceSel && deviceSel.value ? [deviceSel.value] : onlineDevices.map(d => d.id);
 
@@ -774,10 +798,10 @@ Views.sms = async function () {
           await SmsStore.createCampaign(schoolId, {
             campaignName, message: msgTemplate, source: 'manual',
             recipients: valid.map(r => ({ studentId: r.studentId, phone: r.normalizedPhone, message: r.message })),
-            deviceIds: chosenDevice
+            deviceIds: chosenDevice, scheduledAt: sch.iso
           });
-          UI.toast(`Queued ${valid.length} message${valid.length === 1 ? '' : 's'}`);
-          SmsUI.tab = 'history';
+          UI.toast(sch.iso ? `Scheduled ${valid.length} message${valid.length === 1 ? '' : 's'} for ${SmsExtra.when(sch.iso)}` : `Queued ${valid.length} message${valid.length === 1 ? '' : 's'}`);
+          SmsUI.tab = sch.iso ? 'scheduled' : 'history';
           Views.sms();
         } catch (e) {
           UI.toast('Could not queue campaign: ' + (e.message || e));
@@ -786,7 +810,7 @@ Views.sms = async function () {
 
       const confirmThenSend = () => {
         if (settings.require_confirmation) {
-          UI.confirmAction(`Queue "${campaignName}" for ${valid.length} recipient${valid.length === 1 ? '' : 's'}?`, doSend, { confirmLabel: 'Send Bulk SMS', confirmClass: 'btn-primary' });
+          UI.confirmAction(`${sch.iso ? 'Schedule' : 'Queue'} "${campaignName}" for ${valid.length} recipient${valid.length === 1 ? '' : 's'}${sch.iso ? ' at ' + SmsExtra.when(sch.iso) : ''}?`, doSend, { confirmLabel: 'Send Bulk SMS', confirmClass: 'btn-primary' });
         } else {
           doSend();
         }
@@ -874,33 +898,38 @@ Views.sms = async function () {
   async function renderTemplates() {
     const templates = await SmsStore.templates(schoolId);
     const DEFAULTS = [
-      { name: 'Results (basic)', body: "Dear {parent_name}, {student_name}'s results are available. Average: {average}%. Log in to the CBE portal for details." },
+      { name: 'Examination results', body: "Dear {parent_name}, {student_name}'s {sitting} results for {term} {academic_year} are available. Average: {average}% ({level}). - {school_name}" },
       {
-        name: 'Results (full breakdown)',
+        name: 'Examination results (full breakdown)',
         body: "Dear Parent/Guardian, {name}'s {sitting} results for {term}, {academic_year} are available. " +
           "Average: {average}% ({level}). Position: {position}/{class_size}. " +
           "Subject performance: {subjects}. Strengths: {strengths}. Improvement areas: {improvement_areas}. Thank you."
       },
-      { name: 'Attendance', body: 'Dear {parent_name}, {student_name} was marked absent today. Please contact the school if necessary.' },
-      { name: 'Fee Reminder', body: 'Dear {parent_name}, this is a reminder concerning outstanding school fees for {student_name}. Please contact the school office.' },
-      { name: 'Announcement', body: 'Dear Parent, {school_name} would like to inform you: ' }
+      { name: 'Fee reminder', body: 'Dear {parent_name}, kindly clear the outstanding school fees for {student_name} ({class}) by [due date]. If you have already paid, thank you. - {school_name}' },
+      { name: 'Meeting invitation', body: 'Dear {parent_name}, you are invited to a meeting at {school_name} on [date] at [time], [venue]. Agenda: [agenda]. Kindly attend.' },
+      { name: 'Student attendance notification', body: 'Dear {parent_name}, {student_name} ({class}) was marked absent on [date]. Please contact the school. - {school_name}' },
+      { name: 'General announcement', body: 'Dear {parent_name}, {school_name} would like to inform you: [message]' }
     ];
+    const saved = new Set(templates.map(t => t.name.trim().toLowerCase()));
+    const unsaved = DEFAULTS.filter(d => !saved.has(d.name.toLowerCase()));
     document.getElementById('smsBody').innerHTML = `
       <div class="card">
         <div class="modal-actions" style="justify-content:flex-start; margin-bottom:12px;">
           <button class="btn btn-primary" id="newTplBtn">+ New template</button>
         </div>
         <p class="field-hint">Using {sitting} {term} {academic_year} {position} {class_size} {subjects} {strengths} or {improvement_areas} in a template? Pick a "Results sitting" on the Bulk SMS tab when you send it — those placeholders only fill in for students in that sitting.</p>
-        ${templates.length === 0 ? `
-          <p class="field-hint">No saved templates yet. Quick-start with one of these:</p>
-          <div class="sms-recipient-grid">${DEFAULTS.map(d => `<button class="btn btn-sm btn-ghost" data-seed="${UI.esc(d.name)}">+ ${UI.esc(d.name)}</button>`).join('')}</div>
-        ` : `
+        <p class="field-hint">Words in [square brackets] are blanks. Replace them before sending.</p>
+        ${unsaved.length ? `
+          <p class="field-hint">Ready-made templates you haven't saved. Pick one to check the wording, then save it.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">${unsaved.map(d => `<button class="btn btn-sm btn-ghost" data-seed="${UI.esc(d.name)}">+ ${UI.esc(d.name)}</button>`).join('')}</div>
+        ` : ''}
+        ${templates.length === 0 ? '<p class="field-hint">No saved templates yet.</p>' : `
           <div class="ledger"><div class="ledger-scroll"><table class="ledger-table">
             <thead><tr><th>Name</th><th>Message</th><th></th></tr></thead>
             <tbody>${templates.map(t => `<tr>
               <td>${UI.esc(t.name)}</td>
               <td class="field-hint">${UI.esc(t.body)}</td>
-              <td><button class="btn btn-sm btn-ghost" data-edit="${t.id}">Edit</button> <button class="btn btn-sm btn-danger" data-del="${t.id}">Delete</button></td>
+              <td><button class="btn btn-sm btn-primary" data-use="${t.id}">Use</button> <button class="btn btn-sm btn-ghost" data-edit="${t.id}">Edit</button> <button class="btn btn-sm btn-danger" data-del="${t.id}">Delete</button></td>
             </tr>`).join('')}</tbody>
           </table></div></div>
         `}
@@ -911,6 +940,9 @@ Views.sms = async function () {
     document.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => UI.confirmAction('Delete this template?', async () => {
       await SmsStore.deleteTemplate(btn.dataset.del); UI.toast('Template deleted'); Views.sms();
     }));
+    document.querySelectorAll('[data-use]').forEach(btn => btn.onclick = () => {
+      SmsUI.useTemplate = btn.dataset.use; SmsUI.tab = 'compose'; Views.sms();
+    });
     document.querySelectorAll('[data-seed]').forEach(btn => btn.onclick = () => {
       const d = DEFAULTS.find(x => x.name === btn.dataset.seed);
       openTemplateEditor(null, d);
@@ -966,7 +998,7 @@ Views.sms = async function () {
           try {
             await SmsStore.saveTemplate(schoolId, { id: existing ? existing.id : null, name, body });
             UI.closeModal(); UI.toast('Template saved'); Views.sms();
-          } catch (e) { UI.toast('Could not save: ' + (e.message || e)); }
+          } catch (e) { UI.toast(/duplicate key|unique/i.test(e.message || '') ? 'A template with that name already exists' : 'Could not save: ' + (e.message || e)); }
         };
       });
     }

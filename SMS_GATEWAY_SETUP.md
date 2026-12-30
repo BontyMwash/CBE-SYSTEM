@@ -204,3 +204,18 @@ The same APK installs on any number of Android phones. Each phone needs **its ow
 5. In **Gateway Devices** the phone should turn **Online** within a minute. Use **Send a test SMS** to confirm.
 
 Notes: Android only (iPhones cannot send SMS this way); the phone needs a SIM with airtime/bundles; with several phones online a campaign is shared between them, or you can pin it to one phone in the composer. If you rebuild the app with the updated `Prefs.kt`, the project URL is pre-filled so new phones only need the code.
+
+
+---
+
+## Communication modules (Update 3)
+
+The SMS section now has these tabs: **Compose SMS**, **Recipients**, **SMS Templates**, **Scheduled SMS**, **History**, **Delivery Reports**, **SMS Credits**, **Academic Alerts**, **Announcements**, plus Dashboard, Gateway Devices and Settings.
+
+**Run once:** `sql/040_sms_extra_modules.sql` in Supabase → SQL Editor. It adds the send-time column (scheduling), the contacts and top-ups tables, and teaches the gateway to wait until a scheduled time.
+
+Then upload the new `js/sms-extra.js` with the updated `js/sms.js`, `index.html` and `service-worker.js`, and hard-refresh (Ctrl+Shift+R). No Edge Function or APK changes are needed.
+
+- **Scheduled SMS** — set **Send at** in Compose, Announcements or Academic Alerts. The gateway phone only picks the messages up after that time, and it must be online and running then.
+- **Delivery Reports** — "sent" means the phone handed the message to the network; networks do not return delivery receipts.
+- **SMS Credits** — an estimate: sent SMS parts × the cost per SMS you set, against the airtime/bundle top-ups you record.

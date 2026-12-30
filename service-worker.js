@@ -10,7 +10,7 @@
 // have the app installed — without it, the cache-first fetch strategy below
 // keeps serving the OLD file indefinitely (this is why a shipped fix can
 // look like it "didn't take" until this number changes).
-const CACHE_VERSION = 'v42';
+const CACHE_VERSION = 'v44';
 const CACHE_NAME = `cbe-shell-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -34,6 +34,7 @@ const APP_SHELL = [
   './js/analysis.js',
   './js/notify.js',
   './js/sms.js',
+  './js/sms-extra.js',
   './js/teacher.js',
   './js/attendance.js',
   './js/app.js',

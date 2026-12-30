@@ -116,9 +116,23 @@ class MainActivity : AppCompatActivity() {
         if (GatewayService.isRunning) {
             GatewayServiceController.stop(this)
         } else {
+            // Don't start (and then fail every message with "does not have
+            // SEND_SMS") unless the SMS permission is really granted.
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "Allow SMS first: Settings > Apps > CBE SMS Gateway > Permissions > SMS > Allow. (If it is greyed out: tap the 3 dots on the App info screen > Allow restricted settings.)", Toast.LENGTH_LONG).show()
+                permissionLauncher.launch(arrayOf(Manifest.permission.SEND_SMS))
+                openAppSettings()
+                return
+            }
             GatewayServiceController.start(this)
         }
         uiHandler.postDelayed({ refreshStatusText() }, 300)
+    }
+
+    private fun openAppSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        } catch (e: Exception) { /* settings screen not available */ }
     }
 
     private fun onUnpair() {
